@@ -1,0 +1,61 @@
+name: Build AuraPrep APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "styles.css"
+      - "manifest.webmanifest"
+      - "service-worker.js"
+      - "data/**"
+      - "js/**"
+      - "notes/**"
+      - "icons/**"
+      - "capacitor/**"
+      - ".github/workflows/build-apk.yml"
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Stage web assets into capacitor/www
+        run: |
+          rm -rf capacitor/www
+          mkdir -p capacitor/www
+          cp -r index.html styles.css manifest.webmanifest service-worker.js data js notes icons capacitor/www/
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: capacitor/package-lock.json
+
+      - name: Install Capacitor deps & sync Android
+        working-directory: capacitor
+        run: |
+          npm ci
+          npx cap copy android
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Build Debug APK
+        working-directory: capacitor/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AuraPrep-debug-apk
+          path: capacitor/android/app/build/outputs/apk/debug/app-debug.apk
