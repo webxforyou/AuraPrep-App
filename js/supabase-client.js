@@ -47,6 +47,16 @@
   }
   const configured = !!(cfg.SUPABASE_URL && key) && !secret;
   const baseUrl = () => location.origin + location.pathname;
+  const isNativeApp = () =>
+    !!(
+      window.Capacitor &&
+      typeof window.Capacitor.isNativePlatform === "function" &&
+      window.Capacitor.isNativePlatform()
+    );
+  const authRedirectUrl = (suffix) =>
+    isNativeApp()
+      ? "io.github.webxforyou.auraprep://auth/callback"
+      : baseUrl() + (suffix || "");
   let client = null,
     loading = null,
     onAuth = () => {};
@@ -141,7 +151,10 @@
         await c.auth.signUp({
           email,
           password,
-          options: { data: { display_name: name }, emailRedirectTo: baseUrl() },
+          options: {
+            data: { display_name: name },
+            emailRedirectTo: authRedirectUrl(),
+          },
         }),
       ).session;
     },
@@ -153,7 +166,7 @@
       unwrap(
         await c.auth.signInWithOAuth({
           provider: "google",
-          options: { redirectTo: baseUrl() + "#/account" },
+          options: { redirectTo: authRedirectUrl("#/account") },
         }),
       );
     },
@@ -173,7 +186,9 @@
         await (
           await need()
         ).auth.resetPasswordForEmail(email, {
-          redirectTo: baseUrl() + "?recovery=1",
+          redirectTo: isNativeApp()
+            ? authRedirectUrl()
+            : baseUrl() + "?recovery=1",
         }),
       );
     },
