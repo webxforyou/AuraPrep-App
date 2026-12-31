@@ -1,5 +1,5 @@
 /* Bump CACHE_VERSION when app files change. SAVED_CACHE holds "Save Offline" items and is never auto-deleted. */
-const CACHE_VERSION = "v1.1";
+const CACHE_VERSION = "v1.2.1";
 const SHELL_CACHE = "auraprep-shell-" + CACHE_VERSION;
 const SAVED_CACHE = "auraprep-saved-v1";
 const SDK_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
