@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.webxforyou.twa",
+        "sha256_cert_fingerprints": ["33:F9:12:E7:C9:E1:A1:33:AF:24:D1:A6:83:19:66:17:7E:82:1E:86:74:67:A0:CE:30:AE:BB:61:76:54:9C:85"]
+      }
+    }]
